@@ -1,0 +1,51 @@
+services:
+  test-node:
+    build:
+      context: .
+      dockerfile: docker/node.Dockerfile
+    volumes:
+      - .:/app
+    environment:
+      TEST_WORK_SECONDS: ${TEST_WORK_SECONDS:-180}
+      TEST_INTERVAL_MS: ${TEST_INTERVAL_MS:-60000}
+      TEST_TOLERANCE_MS: ${TEST_TOLERANCE_MS:-7000}
+      TEST_SIGNAL_TOLERANCE_MS: ${TEST_SIGNAL_TOLERANCE_MS:-1500}
+      TEST_HARNESS_TIMEOUT_MS: ${TEST_HARNESS_TIMEOUT_MS:-360000}
+    command:
+      - sh
+      - -lc
+      - node --experimental-strip-types tests/typescript/run.ts 2>&1 | tee tests/typescript/docker-report.txt
+
+  test-python:
+    build:
+      context: .
+      dockerfile: docker/python.Dockerfile
+    volumes:
+      - .:/app
+    environment:
+      TEST_WORK_SECONDS: ${TEST_WORK_SECONDS:-180}
+      TEST_INTERVAL_MS: ${TEST_INTERVAL_MS:-60000}
+      TEST_TOLERANCE_MS: ${TEST_TOLERANCE_MS:-7000}
+      TEST_SIGNAL_TOLERANCE_MS: ${TEST_SIGNAL_TOLERANCE_MS:-1500}
+      TEST_HARNESS_TIMEOUT_SECONDS: ${TEST_HARNESS_TIMEOUT_SECONDS:-360}
+    command:
+      - sh
+      - -lc
+      - python3 -m unittest discover -s tests/python -p 'test_*.py' 2>&1 | tee tests/python/docker-report.txt
+
+  test-php:
+    build:
+      context: .
+      dockerfile: docker/php.Dockerfile
+    volumes:
+      - .:/app
+    environment:
+      TEST_WORK_SECONDS: ${TEST_WORK_SECONDS:-180}
+      TEST_INTERVAL_MS: ${TEST_INTERVAL_MS:-60000}
+      TEST_TOLERANCE_MS: ${TEST_TOLERANCE_MS:-7000}
+      TEST_SIGNAL_TOLERANCE_MS: ${TEST_SIGNAL_TOLERANCE_MS:-1500}
+      TEST_HARNESS_TIMEOUT_SECONDS: ${TEST_HARNESS_TIMEOUT_SECONDS:-360}
+    command:
+      - sh
+      - -lc
+      - php tests/php/run.php 2>&1 | tee tests/php/docker-report.txt
