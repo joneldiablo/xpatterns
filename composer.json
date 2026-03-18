@@ -1,0 +1,21 @@
+{
+  "name": "joneldiablo/xpatterns",
+  "description": "Patrones de ejecucion reutilizables en PHP.",
+  "type": "library",
+  "license": "proprietary",
+  "authors": [
+    {
+      "name": "joneldiablo",
+      "email": "jon_eldiablo@hotmail.com"
+    }
+  ],
+  "autoload": {
+    "files": [
+      "index.php",
+      "set-awaitable-interval.php"
+    ]
+  },
+  "require": {
+    "php": "^8.0"
+  }
+}

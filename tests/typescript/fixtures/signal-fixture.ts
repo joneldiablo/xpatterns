@@ -1,4 +1,4 @@
-import { setAwaitableInterval } from "../../../set-awaitable-interval.ts";
+import { setAwaitableInterval } from "../../../index.ts";
 
 const intervalMs = Number(process.env.TEST_INTERVAL_MS ?? "60000");
 

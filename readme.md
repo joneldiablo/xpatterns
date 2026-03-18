@@ -1,4 +1,6 @@
-# Patrones de Ejecución
+# xpatterns
+
+`xpatterns` es una colección de funciones reutilizables para procesos y workers.
 
 Los **patrones de ejecución** son soluciones reutilizables para controlar *cómo* y *cuándo* se ejecuta el código — no qué hace, sino cómo se comporta en el tiempo.
 

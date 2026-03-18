@@ -1,6 +1,7 @@
 <?php
 
-require_once dirname(__DIR__, 2) . '/set-awaitable-interval.php';
+$exports = require dirname(__DIR__, 2) . '/index.php';
+$setAwaitableInterval = $exports['setAwaitableInterval'];
 
 $outputFile = getenv('TEST_OUTPUT_FILE');
 $stateFile = getenv('TEST_STATE_FILE');
@@ -27,7 +28,7 @@ $writeState = static function (array $state) use ($stateFile): void {
     file_put_contents($stateFile, json_encode($state, JSON_THROW_ON_ERROR));
 };
 
-setAwaitableInterval(static function () use ($readState, $writeState, $outputFile, $workSeconds): void {
+$setAwaitableInterval(static function () use ($readState, $writeState, $outputFile, $workSeconds): void {
     $state = $readState();
     $runCount = $state['run_count'] + 1;
     $writeState(['run_count' => $runCount]);

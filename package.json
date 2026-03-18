@@ -1,0 +1,20 @@
+{
+  "name": "xpatterns",
+  "version": "0.1.0",
+  "description": "Patrones de ejecucion reutilizables en TypeScript, PHP y Python.",
+  "type": "module",
+  "author": "joneldiablo",
+  "main": "./index.ts",
+  "exports": {
+    ".": "./index.ts",
+    "./set-awaitable-interval": "./set-awaitable-interval.ts"
+  },
+  "files": [
+    "index.ts",
+    "set-awaitable-interval.ts"
+  ],
+  "scripts": {
+    "test:node": "node --experimental-strip-types tests/typescript/run.ts",
+    "test:node:smoke": "TEST_WORK_SECONDS=3 TEST_INTERVAL_MS=1000 TEST_TOLERANCE_MS=2500 TEST_SIGNAL_TOLERANCE_MS=1500 TEST_HARNESS_TIMEOUT_MS=15000 node --experimental-strip-types tests/typescript/run.ts"
+  }
+}

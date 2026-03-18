@@ -37,6 +37,21 @@ function extractCycleStarts(string $output): array
     return $starts;
 }
 
+function streamProcessOutput(array $pipes, string &$stdout, string &$stderr): void
+{
+    $stdoutChunk = stream_get_contents($pipes[1]);
+    if ($stdoutChunk !== false && $stdoutChunk !== '') {
+        $stdout .= $stdoutChunk;
+        fwrite(STDOUT, $stdoutChunk);
+    }
+
+    $stderrChunk = stream_get_contents($pipes[2]);
+    if ($stderrChunk !== false && $stderrChunk !== '') {
+        $stderr .= $stderrChunk;
+        fwrite(STDERR, $stderrChunk);
+    }
+}
+
 function runTimingTest(): void
 {
     $repoRoot = getcwd();
@@ -71,20 +86,24 @@ function runTimingTest(): void
 
     assertTrue(is_resource($process), 'No se pudo iniciar el fixture PHP');
     fclose($pipes[0]);
+    stream_set_blocking($pipes[1], false);
+    stream_set_blocking($pipes[2], false);
 
     $startTime = time();
     $status = proc_get_status($process);
+    $stdout = '';
+    $stderr = '';
     while ($status['running']) {
         if ((time() - $startTime) > $timeoutSeconds) {
             proc_terminate($process, 9);
             throw new RuntimeException('La prueba de temporización excedió el tiempo límite');
         }
+        streamProcessOutput($pipes, $stdout, $stderr);
         usleep(200 * 1000);
         $status = proc_get_status($process);
     }
 
-    $stdout = stream_get_contents($pipes[1]);
-    $stderr = stream_get_contents($pipes[2]);
+    streamProcessOutput($pipes, $stdout, $stderr);
     fclose($pipes[1]);
     fclose($pipes[2]);
 
@@ -124,19 +143,23 @@ function runSignalTest(): void
 
     assertTrue(is_resource($process), 'No se pudo iniciar el fixture de señal PHP');
     fclose($pipes[0]);
+    stream_set_blocking($pipes[1], false);
+    stream_set_blocking($pipes[2], false);
     sleep(2);
 
     $signalSentAt = microtime(true);
     proc_terminate($process, 15);
 
     $status = proc_get_status($process);
+    $stdout = '';
+    $stderr = '';
     while ($status['running']) {
+        streamProcessOutput($pipes, $stdout, $stderr);
         usleep(100 * 1000);
         $status = proc_get_status($process);
     }
 
-    $stdout = stream_get_contents($pipes[1]);
-    $stderr = stream_get_contents($pipes[2]);
+    streamProcessOutput($pipes, $stdout, $stderr);
     fclose($pipes[1]);
     fclose($pipes[2]);
     $exitCode = proc_close($process);

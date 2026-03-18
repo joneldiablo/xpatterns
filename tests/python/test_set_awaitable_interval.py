@@ -2,6 +2,7 @@ import os
 import re
 import signal
 import subprocess
+import threading
 import sys
 import tempfile
 import time
@@ -23,6 +24,35 @@ def extract_cycle_starts(output: str) -> list[int]:
         parsed = time.strptime(match.group(1), "%Y-%m-%d %H:%M:%S")
         starts.append(int(time.mktime(parsed) * 1000))
     return starts
+
+
+def run_process_streaming(process: subprocess.Popen[str], timeout: int) -> tuple[str, str]:
+    stdout_chunks: list[str] = []
+    stderr_chunks: list[str] = []
+
+    def pump(stream, chunks: list[str], target) -> None:
+        assert stream is not None
+        for chunk in iter(stream.readline, ""):
+            chunks.append(chunk)
+            target.write(chunk)
+            target.flush()
+        stream.close()
+
+    stdout_thread = threading.Thread(
+        target=pump, args=(process.stdout, stdout_chunks, sys.stdout), daemon=True
+    )
+    stderr_thread = threading.Thread(
+        target=pump, args=(process.stderr, stderr_chunks, sys.stderr), daemon=True
+    )
+
+    stdout_thread.start()
+    stderr_thread.start()
+
+    process.wait(timeout=timeout)
+    stdout_thread.join(timeout=1)
+    stderr_thread.join(timeout=1)
+
+    return "".join(stdout_chunks), "".join(stderr_chunks)
 
 
 class SetAwaitableIntervalTests(unittest.TestCase):
@@ -49,7 +79,7 @@ class SetAwaitableIntervalTests(unittest.TestCase):
                 text=True,
             )
 
-            stdout, stderr = process.communicate(timeout=FIXTURE_TIMEOUT_SECONDS)
+            stdout, stderr = run_process_streaming(process, timeout=FIXTURE_TIMEOUT_SECONDS)
 
             self.assertEqual(process.returncode, 0, msg=stderr)
             self.assertTrue(os.path.exists(output_file), "El callback no escribió el archivo")
@@ -79,7 +109,7 @@ class SetAwaitableIntervalTests(unittest.TestCase):
 
         signal_sent_at = time.time()
         process.send_signal(signal.SIGTERM)
-        stdout, stderr = process.communicate(timeout=10)
+        stdout, stderr = run_process_streaming(process, timeout=10)
         shutdown_latency_ms = int((time.time() - signal_sent_at) * 1000)
 
         self.assertEqual(process.returncode, 0, msg=stderr)

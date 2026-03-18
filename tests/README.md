@@ -33,3 +33,9 @@ TEST_WORK_SECONDS=3 TEST_INTERVAL_MS=1000 docker compose run --rm test-node
 TEST_WORK_SECONDS=3 TEST_INTERVAL_MS=1000 docker compose run --rm test-python
 TEST_WORK_SECONDS=3 TEST_INTERVAL_MS=1000 docker compose run --rm test-php
 ```
+
+Base de empaquetado:
+
+- Node/TypeScript: `package.json` + `index.ts`
+- PHP: `composer.json` con autoload por `files`
+- Python: `pyproject.toml` + paquete `xpatterns`

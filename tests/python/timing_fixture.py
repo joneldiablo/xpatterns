@@ -1,22 +1,17 @@
-import importlib.util
 import json
 import os
+import sys
 import time
+
+sys.path.insert(0, os.getcwd())
+
+from xpatterns import set_awaitable_interval
 
 
 OUTPUT_FILE = os.environ["TEST_OUTPUT_FILE"]
 STATE_FILE = os.environ["TEST_STATE_FILE"]
 WORK_SECONDS = int(os.environ.get("TEST_WORK_SECONDS", "180"))
 INTERVAL_MS = int(os.environ.get("TEST_INTERVAL_MS", "60000"))
-MODULE_PATH = os.path.join(os.getcwd(), "set-awaitable-interval.py")
-
-SPEC = importlib.util.spec_from_file_location("set_awaitable_interval_module", MODULE_PATH)
-if SPEC is None or SPEC.loader is None:
-    raise RuntimeError(f"No pude cargar el módulo {MODULE_PATH}")
-
-MODULE = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(MODULE)
-set_awaitable_interval = MODULE.set_awaitable_interval
 
 
 def read_state() -> dict:

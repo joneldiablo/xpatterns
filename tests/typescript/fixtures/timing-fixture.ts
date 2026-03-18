@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { setAwaitableInterval } from "../../../set-awaitable-interval.ts";
+import { setAwaitableInterval } from "../../../index.ts";
 
 const outputFile = process.env.TEST_OUTPUT_FILE;
 const stateFile = process.env.TEST_STATE_FILE;
