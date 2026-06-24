@@ -1,0 +1,13 @@
+Proceso iniciado en 2026-03-18 19:44:25 — PID: 12
+INICIO DE CICLO 2026-03-18 19:44:25 — PID: 12
+FIN DE CICLO 2026-03-18 19:44:25 — PID: 12
+Proceso terminado en 2026-03-18 19:44:27 — PID: 12
+.Proceso iniciado en 2026-03-18 19:44:27 — PID: 15
+INICIO DE CICLO 2026-03-18 19:44:27 — PID: 15
+FIN DE CICLO 2026-03-18 19:47:27 — PID: 15
+INICIO DE CICLO 2026-03-18 19:48:24 — PID: 15
+.
+----------------------------------------------------------------------
+Ran 2 tests in 253.579s
+
+OK
